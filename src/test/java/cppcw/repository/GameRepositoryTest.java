@@ -2,10 +2,12 @@ package cppcw.repository;
 
 import cppcw.domain.Game;
 import cppcw.domain.GameStatus;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,6 +15,10 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
+@TestPropertySource(properties = {
+    "spring.datasource.url=jdbc:h2:mem:testdb",
+    "spring.jpa.hibernate.ddl-auto=create-drop"
+})
 public class GameRepositoryTest {
 
     @Autowired
@@ -20,6 +26,12 @@ public class GameRepositoryTest {
 
     @Autowired
     private GameRepository gameRepository;
+
+    @BeforeEach
+    public void setUp() {
+        gameRepository.deleteAll();
+        entityManager.flush();
+    }
 
     @Test
     public void testCreateAndFindGame() {
